@@ -7,17 +7,17 @@ import {
 import { ComposerPill, Icon, ScrollView, TextInput, useToast } from "@getpaseo/plugin/client/ui";
 import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import { BUSY_KEY, MARQUEE_KEY, editRpc, readMarquee, regenerateRpc } from "../shared/marquee";
+import { BUSY_KEY, RUNDOWN_KEY, editRpc, readRundown, regenerateRpc } from "../shared/rundown";
 
 /** A busy flag older than this is left over from a stopped plugin. */
 const STALE_BUSY_MS = 5 * 60_000;
 
 /** A pill above the composer. Pressing it opens the brief. */
-export function MarqueePill({ agentId, openPopover }: PluginComposerPillItemProps) {
+export function RundownPill({ agentId, openPopover }: PluginComposerPillItemProps) {
   // ponytail: bind the agent here; popovers get agentId only in apps newer than 0.21.6.
   const Popover = useMemo(
     () =>
-      function MarqueePopover({ theme, layout }: PluginPopoverProps) {
+      function RundownPopover({ theme, layout }: PluginPopoverProps) {
         return (
           <ScrollView>
             <Brief agentId={agentId} theme={theme} layout={layout} />
@@ -30,8 +30,8 @@ export function MarqueePill({ agentId, openPopover }: PluginComposerPillItemProp
   return (
     <ComposerPill
       icon="PanelTop"
-      label="Marquee"
-      title="Show the marquee"
+      label="Rundown"
+      title="Show the rundown"
       onPress={() => openPopover(Popover)}
     />
   );
@@ -40,7 +40,7 @@ export function MarqueePill({ agentId, openPopover }: PluginComposerPillItemProp
 type BriefProps = Pick<PluginPopoverProps, "theme" | "layout"> & { agentId: string };
 
 function Brief({ agentId, theme, layout }: BriefProps) {
-  const raw = useAgent(agentId, (agent) => agent.metadata[MARQUEE_KEY]);
+  const raw = useAgent(agentId, (agent) => agent.metadata[RUNDOWN_KEY]);
   const busyAt = useAgent(agentId, (agent) => agent.metadata[BUSY_KEY]);
   const agentTitle = useAgent(agentId, (agent) => agent.title);
   const regenerate = useRpc(regenerateRpc);
@@ -49,7 +49,7 @@ function Brief({ agentId, theme, layout }: BriefProps) {
   const [editing, setEditing] = useState(false);
   const draft = useRef("");
 
-  const marquee = useMemo(() => readMarquee(raw), [raw]);
+  const rundown = useMemo(() => readRundown(raw), [raw]);
   const busy =
     typeof busyAt === "string" && Date.now() - Date.parse(busyAt) < STALE_BUSY_MS;
   const s = useMemo(() => styles(theme, layout.compact), [theme, layout.compact]);
@@ -68,26 +68,26 @@ function Brief({ agentId, theme, layout }: BriefProps) {
     editingRef.current = false;
     setEditing(false);
     const text = draft.current.trim();
-    if (commit && text && text !== marquee?.title) {
+    if (commit && text && text !== rundown?.title) {
       void editField({ agentId, field: "title", text }).catch(fail);
     }
   };
 
-  if (!marquee) {
+  if (!rundown) {
     return (
       <View style={[s.sheet, s.header]}>
         <Icon name="PanelTop" size={14} color={theme.colors.foregroundMuted} />
         <Text style={[s.muted, s.grow]}>
-          {busy ? "Writing the marquee…" : "No marquee yet."}
+          {busy ? "Writing the rundown…" : "No rundown yet."}
         </Text>
         {busy ? null : (
-          <IconButton icon="Sparkles" label="Generate the marquee" color={theme.colors.foreground} onPress={() => regen(false)} />
+          <IconButton icon="Sparkles" label="Generate the rundown" color={theme.colors.foreground} onPress={() => regen(false)} />
         )}
       </View>
     );
   }
 
-  const title = marquee.title ?? agentTitle ?? "Untitled session";
+  const title = rundown.title ?? agentTitle ?? "Untitled session";
   return (
     <View style={s.sheet}>
       <View style={s.header}>
@@ -98,7 +98,7 @@ function Brief({ agentId, theme, layout }: BriefProps) {
             autoFocus
             selectTextOnFocus
             maxLength={60}
-            accessibilityLabel="Marquee title"
+            accessibilityLabel="Rundown title"
             onChangeText={(text) => (draft.current = text)}
             onSubmitEditing={() => stopEdit(true)}
             onBlur={() => stopEdit(true)}
@@ -107,7 +107,7 @@ function Brief({ agentId, theme, layout }: BriefProps) {
         ) : (
           <View style={[s.header, s.grow]}>
             <Text style={[s.title, s.grow]}>{title}</Text>
-            {marquee.titleLocked ? (
+            {rundown.titleLocked ? (
               <Icon name="Lock" size={12} color={theme.colors.foregroundMuted} />
             ) : null}
           </View>
@@ -121,24 +121,24 @@ function Brief({ agentId, theme, layout }: BriefProps) {
         />
         <IconButton
           icon="RefreshCw"
-          label="Generate a new title and refresh the marquee"
+          label="Generate a new title and refresh the rundown"
           color={theme.colors.foregroundMuted}
           disabled={busy}
           onPress={() => regen(true)}
         />
       </View>
       <View style={s.body}>
-        <Line label="Asked" text={marquee.ask} s={s} />
-        <Line label="Happened" text={marquee.progress} s={s} />
-        <Line label="Left off" text={marquee.current} s={s} />
-        {marquee.error ? (
+        <Line label="Asked" text={rundown.ask} s={s} />
+        <Line label="Happened" text={rundown.progress} s={s} />
+        <Line label="Left off" text={rundown.current} s={s} />
+        {rundown.error ? (
           <Text style={[s.meta, { color: theme.colors.statusDanger }]} selectable>
-            Last update failed: {marquee.error}
+            Last update failed: {rundown.error}
           </Text>
-        ) : marquee.updatedAt ? (
+        ) : rundown.updatedAt ? (
           <Text style={s.meta}>
-            Updated {new Date(marquee.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-            {marquee.model ? ` · ${marquee.model}` : ""}
+            Updated {new Date(rundown.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+            {rundown.model ? ` · ${rundown.model}` : ""}
           </Text>
         ) : null}
       </View>

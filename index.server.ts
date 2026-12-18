@@ -1,11 +1,11 @@
 import type { PluginHandlerContext, PluginServerContext } from "@getpaseo/plugin/server";
-import { edit, helpers, refresh, type RefreshOptions } from "./server/marquee";
-import { MARQUEE_KEY, editRpc, marqueeSettings, regenerateRpc } from "./shared/marquee";
+import { edit, helpers, refresh, type RefreshOptions } from "./server/rundown";
+import { RUNDOWN_KEY, editRpc, rundownSettings, regenerateRpc } from "./shared/rundown";
 
 type Paseo = PluginHandlerContext["paseo"];
 
 export default function contribute(server: PluginServerContext) {
-  const settings = server.registerSettings(marqueeSettings);
+  const settings = server.registerSettings(rundownSettings);
   const readSettings = async () => {
     const state = await settings.read();
     return state.status === "ready" ? state.values : { model: "", subagents: false };
@@ -29,7 +29,7 @@ export default function contribute(server: PluginServerContext) {
     serial(agentId, async () => {
       waiting.delete(agentId);
       await refresh(paseo, agentId, { ...opts, model: (await readSettings()).model });
-    }).catch((error) => console.error("[marquee] update failed", agentId, error));
+    }).catch((error) => console.error("[rundown] update failed", agentId, error));
   }
 
   const skip = async (agent: { background: boolean; parentAgentId: string | null }) =>
@@ -37,7 +37,7 @@ export default function contribute(server: PluginServerContext) {
 
   // Name the tab as soon as the first turn starts, instead of after a long first turn.
   server.addHook("agent.turn.before", async ({ agent }, { paseo }) => {
-    if (agent.metadata[MARQUEE_KEY] || (await skip(agent))) return;
+    if (agent.metadata[RUNDOWN_KEY] || (await skip(agent))) return;
     autoRefresh(paseo, agent.id, {});
   });
 

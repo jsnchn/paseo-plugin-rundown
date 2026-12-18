@@ -1,9 +1,9 @@
 {
-  "id": "marquee",
-  "name": "Marquee",
+  "id": "rundown",
+  "name": "Rundown",
   "description": "A brief on every agent tab: a title, what was asked, what happened, and where it was left off",
   "media": [
-    "assets/marquee.png"
+    "assets/rundown.png"
   ],
   "requirements": {
     "paseo": ">=0.21.5"
