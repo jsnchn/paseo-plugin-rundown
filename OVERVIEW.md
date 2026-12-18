@@ -15,6 +15,8 @@ The title changes rarely. Marquee writes it on the first update and reconsiders 
 
 The brief is a card at the end of each chat, above the turn status row. Paseo has no plugin slot at the top of a chat, so the card scrolls with the conversation. Chats open at the bottom, so the card is in view when you return to a tab. Press the chevron or the title to fold the card to the title only.
 
+A pill above the message box shows the title and stays in view while you scroll. Paseo shortens pill labels to about 20 characters. Press the pill to open the full brief. On a phone, it opens as a bottom sheet.
+
 ## Commands
 
 Type these in the composer of an agent tab. Marquee does not send them to the agent.

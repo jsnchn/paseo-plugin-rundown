@@ -1,5 +1,5 @@
 import type { PluginClientContext } from "@getpaseo/plugin/client";
-import { MarqueeCard } from "./client/marquee";
+import { MarqueeCard, MarqueePill } from "./client/marquee";
 import { SettingsScreen } from "./client/settings";
 import { COLLAPSED_KEY, editRpc, regenerateRpc, type MarqueeField } from "./shared/marquee";
 
@@ -16,6 +16,7 @@ const FIELDS: Record<string, MarqueeField> = {
 
 export default function contribute(client: PluginClientContext) {
   client.addChatFooterItem({ id: "marquee", Component: MarqueeCard });
+  client.addComposerPillItem({ id: "marquee", title: "Marquee", Component: MarqueePill });
   client.addSettingsScreen({ id: "settings", title: "Marquee", icon: "PanelTop", Component: SettingsScreen });
   client.addSlashCommand({
     name: "marquee",

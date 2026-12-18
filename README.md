@@ -13,9 +13,13 @@ A [Paseo](https://paseo.sh) plugin that puts a short brief on every agent tab: a
 
 Asked, So far, and Now are one or two sentences each. Marquee updates them after every finished turn.
 
+A pill above the message box shows the title and stays in view while you scroll. Paseo shortens pill labels to about 20 characters. Press the pill to open the full brief, with the same edit and refresh buttons. On a phone, the brief opens as a bottom sheet.
+
+![The Marquee pill above the message box, with its popover open](assets/marquee-pill.png)
+
 When you edit the title (pencil button, `/marquee title <text>`, or a rename of the tab in Paseo), Marquee keeps your title forever and shows a lock. The refresh button writes a new title and removes the lock.
 
-> **Placement.** Paseo 0.21.5 has no plugin slot at the top of a chat. The card is a chat footer item: it sits at the end of the chat, above the turn status row, and scrolls with the conversation. Chats open at the bottom, so the card is in view when you return to a tab. Press the chevron or the title to fold the card to the title only.
+> **Placement.** Paseo (checked through 0.21.6) has no plugin slot at the top of an agent tab. The card is a chat footer item: it sits at the end of the chat, above the turn status row, and scrolls with the conversation. Chats open at the bottom, so the card is in view when you return to a tab. The pill above the message box is the part that never scrolls away. Press the chevron or the title to fold the card to the title only.
 
 ## Install
 
@@ -80,8 +84,8 @@ paseo plugin logs marquee
 
 Code layout:
 
-- `index.client.tsx`: registers the chat footer card, the settings screen, and `/marquee`.
-- `client/marquee.tsx`: the card.
+- `index.client.tsx`: registers the chat footer card, the pill, the settings screen, and `/marquee`.
+- `client/marquee.tsx`: the card, and the pill that opens the card in a popover.
 - `client/settings.tsx`: the settings screen.
 - `index.server.ts`: hooks, RPC handlers, and the per-agent update queue.
 - `server/marquee.ts`: reads the timeline, runs the summarizer, and renames the tab.
