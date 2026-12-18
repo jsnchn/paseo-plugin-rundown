@@ -1,66 +1,51 @@
 import {
   useAgent,
-  usePaseo,
   useRpc,
-  type PluginChatFooterItemProps,
   type PluginComposerPillItemProps,
   type PluginPopoverProps,
 } from "@getpaseo/plugin/client";
 import { ComposerPill, Icon, ScrollView, TextInput, useToast } from "@getpaseo/plugin/client/ui";
 import { useMemo, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
-import {
-  BUSY_KEY,
-  COLLAPSED_KEY,
-  MARQUEE_KEY,
-  editRpc,
-  readMarquee,
-  regenerateRpc,
-} from "../shared/marquee";
+import { BUSY_KEY, MARQUEE_KEY, editRpc, readMarquee, regenerateRpc } from "../shared/marquee";
 
 /** A busy flag older than this is left over from a stopped plugin. */
 const STALE_BUSY_MS = 5 * 60_000;
 
-/** The title, pinned above the composer. It stays in view while the chat scrolls. */
+/** The title, pinned above the composer. Pressing it opens the brief. */
 export function MarqueePill({ agentId, openPopover }: PluginComposerPillItemProps) {
   const raw = useAgent(agentId, (agent) => agent.metadata[MARQUEE_KEY]);
   const agentTitle = useAgent(agentId, (agent) => agent.title);
   const marquee = useMemo(() => readMarquee(raw), [raw]);
   // ponytail: bind the agent here; popovers get agentId only in apps newer than 0.21.6.
-  const Brief = useMemo(
+  const Popover = useMemo(
     () =>
-      function MarqueeBrief({ theme, layout }: PluginPopoverProps) {
+      function MarqueePopover({ theme, layout }: PluginPopoverProps) {
         return (
           <ScrollView>
-            <MarqueeCard agentId={agentId} theme={theme} layout={layout} inPopover />
+            <Brief agentId={agentId} theme={theme} layout={layout} />
           </ScrollView>
         );
       },
     [agentId],
   );
-  if (!agentId || !marquee) return null;
+  if (!agentId) return null;
   return (
     <ComposerPill
       icon="PanelTop"
-      label={marquee.title ?? agentTitle ?? "Marquee"}
+      label={(marquee && (marquee.title ?? agentTitle)) || "Marquee"}
       title="Show the marquee"
-      onPress={() => openPopover(Brief)}
+      onPress={() => openPopover(Popover)}
     />
   );
 }
 
-type CardProps = Pick<PluginChatFooterItemProps, "agentId" | "theme" | "layout"> & {
-  /** Always expanded, without the card's border, for the pill's popover. */
-  inPopover?: boolean;
-};
+type BriefProps = Pick<PluginPopoverProps, "theme" | "layout"> & { agentId: string };
 
-export function MarqueeCard({ agentId, theme, layout, inPopover }: CardProps) {
+function Brief({ agentId, theme, layout }: BriefProps) {
   const raw = useAgent(agentId, (agent) => agent.metadata[MARQUEE_KEY]);
   const busyAt = useAgent(agentId, (agent) => agent.metadata[BUSY_KEY]);
-  const folded = useAgent(agentId, (agent) => agent.metadata[COLLAPSED_KEY] === true);
-  const collapsed = folded && !inPopover;
   const agentTitle = useAgent(agentId, (agent) => agent.title);
-  const paseo = usePaseo();
   const regenerate = useRpc(regenerateRpc);
   const editField = useRpc(editRpc);
   const toast = useToast();
@@ -74,8 +59,6 @@ export function MarqueeCard({ agentId, theme, layout, inPopover }: CardProps) {
 
   const fail = (error: unknown) => toast.error(error instanceof Error ? error.message : String(error));
   const regen = (retitle: boolean) => void regenerate({ agentId, retitle }).catch(fail);
-  const toggle = () =>
-    void paseo.agents.ref(agentId).setMetadata({ [COLLAPSED_KEY]: !folded }).catch(fail);
   // A ref, not state: Escape unmounts the input, and its blur must not save through a stale closure.
   const editingRef = useRef(false);
   const startEdit = (title: string) => {
@@ -93,29 +76,23 @@ export function MarqueeCard({ agentId, theme, layout, inPopover }: CardProps) {
     }
   };
 
-  const box = inPopover ? s.sheet : s.card;
   if (!marquee) {
     return (
-      <View style={box}>
-        <View style={s.header}>
-          <Icon name="PanelTop" size={14} color={theme.colors.foregroundMuted} />
-          <Text style={[s.muted, s.grow]}>
-            {busy ? "Writing the marquee…" : "No marquee yet."}
-          </Text>
-          {busy ? null : (
-            <IconButton icon="Sparkles" label="Generate the marquee" color={theme.colors.foreground} onPress={() => regen(false)} />
-          )}
-        </View>
+      <View style={[s.sheet, s.header]}>
+        <Icon name="PanelTop" size={14} color={theme.colors.foregroundMuted} />
+        <Text style={[s.muted, s.grow]}>
+          {busy ? "Writing the marquee…" : "No marquee yet."}
+        </Text>
+        {busy ? null : (
+          <IconButton icon="Sparkles" label="Generate the marquee" color={theme.colors.foreground} onPress={() => regen(false)} />
+        )}
       </View>
     );
   }
 
   const title = marquee.title ?? agentTitle ?? "Untitled session";
-  const lock = marquee.titleLocked ? (
-    <Icon name="Lock" size={12} color={theme.colors.foregroundMuted} />
-  ) : null;
   return (
-    <View style={box}>
+    <View style={s.sheet}>
       <View style={s.header}>
         {editing ? (
           <TextInput
@@ -130,25 +107,13 @@ export function MarqueeCard({ agentId, theme, layout, inPopover }: CardProps) {
             onBlur={() => stopEdit(true)}
             onKeyPress={(event) => event.nativeEvent.key === "Escape" && stopEdit(false)}
           />
-        ) : inPopover ? (
+        ) : (
           <View style={[s.header, s.grow]}>
             <Text style={[s.title, s.grow]}>{title}</Text>
-            {lock}
+            {marquee.titleLocked ? (
+              <Icon name="Lock" size={12} color={theme.colors.foregroundMuted} />
+            ) : null}
           </View>
-        ) : (
-          <Pressable
-            style={[s.header, s.grow]}
-            accessibilityRole="button"
-            accessibilityLabel={collapsed ? "Expand the marquee" : "Collapse the marquee"}
-            accessibilityState={{ expanded: !collapsed }}
-            onPress={toggle}
-          >
-            <Icon name={collapsed ? "ChevronRight" : "ChevronDown"} size={16} color={theme.colors.foregroundMuted} />
-            <Text style={[s.title, s.grow]} numberOfLines={collapsed ? 1 : 2}>
-              {title}
-            </Text>
-            {lock}
-          </Pressable>
         )}
         {busy ? <Text style={s.muted}>Updating…</Text> : null}
         <IconButton
@@ -165,23 +130,21 @@ export function MarqueeCard({ agentId, theme, layout, inPopover }: CardProps) {
           onPress={() => regen(true)}
         />
       </View>
-      {collapsed ? null : (
-        <View style={[s.body, inPopover && { paddingLeft: 0 }]}>
-          <Line label="Asked" text={marquee.ask} s={s} />
-          <Line label="So far" text={marquee.progress} s={s} />
-          <Line label="Now" text={marquee.current} s={s} />
-          {marquee.error ? (
-            <Text style={[s.meta, { color: theme.colors.statusDanger }]} selectable>
-              Last update failed: {marquee.error}
-            </Text>
-          ) : marquee.updatedAt ? (
-            <Text style={s.meta}>
-              Updated {new Date(marquee.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
-              {marquee.model ? ` · ${marquee.model}` : ""}
-            </Text>
-          ) : null}
-        </View>
-      )}
+      <View style={s.body}>
+        <Line label="Asked" text={marquee.ask} s={s} />
+        <Line label="Happened" text={marquee.progress} s={s} />
+        <Line label="Left off" text={marquee.current} s={s} />
+        {marquee.error ? (
+          <Text style={[s.meta, { color: theme.colors.statusDanger }]} selectable>
+            Last update failed: {marquee.error}
+          </Text>
+        ) : marquee.updatedAt ? (
+          <Text style={s.meta}>
+            Updated {new Date(marquee.updatedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}
+            {marquee.model ? ` · ${marquee.model}` : ""}
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -215,20 +178,10 @@ function IconButton(props: { icon: string; label: string; color: string; disable
 
 type Styles = ReturnType<typeof styles>;
 
-function styles(theme: PluginChatFooterItemProps["theme"], compact: boolean) {
+function styles(theme: PluginPopoverProps["theme"], compact: boolean) {
   const sm = theme.fontSize?.sm ?? 12;
   const base = theme.fontSize?.base ?? 14;
   return {
-    card: {
-      marginTop: 12,
-      paddingVertical: compact ? 8 : 10,
-      paddingHorizontal: compact ? 10 : 12,
-      borderRadius: 8,
-      borderWidth: 1,
-      borderColor: theme.colors.border,
-      backgroundColor: theme.colors.surface1,
-      gap: 6,
-    },
     sheet: { padding: compact ? 16 : 14, gap: 8 },
     header: { flexDirection: "row" as const, alignItems: "center" as const, gap: 6 },
     grow: { flex: 1, minWidth: 0 },
@@ -239,10 +192,10 @@ function styles(theme: PluginChatFooterItemProps["theme"], compact: boolean) {
       borderRadius: 4,
       backgroundColor: theme.colors.surface2,
     },
-    body: { gap: 4, paddingLeft: compact ? 0 : 22 },
+    body: { gap: 4 },
     line: { flexDirection: compact ? ("column" as const) : ("row" as const), gap: compact ? 0 : 8 },
     label: {
-      width: compact ? undefined : 52,
+      width: compact ? undefined : 64,
       color: theme.colors.foregroundMuted,
       fontSize: sm,
       lineHeight: sm * 1.5,

@@ -204,7 +204,7 @@ function buildPrompt(input: {
       ? ["- ask: what the user originally asked for in this session, in one or two sentences. State the goal, not the wording."]
       : []),
     "- progress: what has been done or decided in the whole session so far, in one or two sentences. Merge the previous value with the new activity. Keep concrete results: features built, bugs fixed, decisions made, files changed.",
-    "- current: the latest objective and its status, in one or two sentences: what is in progress, what just finished, or what the agent waits for from the user.",
+    "- current: where the session was left off, in one or two sentences: the latest objective and its status, what is in progress, what just finished, or what the agent waits for from the user.",
     "",
     'Style: plain text, no Markdown, at most 220 characters per field. Prefer direct statements ("Fixed the login redirect") to narration ("The agent fixed..."). Write in the language the user writes in.',
     "",

@@ -5,8 +5,6 @@ import { z } from "zod";
 export const MARQUEE_KEY = "marquee";
 /** ISO time while an update runs, `null` otherwise. Server-written. */
 export const BUSY_KEY = "marquee.busy";
-/** Folded to the title. Client-written, under its own key so it never races the server. */
-export const COLLAPSED_KEY = "marquee.collapsed";
 
 export const TITLE_CHARS = 60;
 export const FIELD_CHARS = 280;
