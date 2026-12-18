@@ -12,11 +12,8 @@ import { BUSY_KEY, MARQUEE_KEY, editRpc, readMarquee, regenerateRpc } from "../s
 /** A busy flag older than this is left over from a stopped plugin. */
 const STALE_BUSY_MS = 5 * 60_000;
 
-/** The title, pinned above the composer. Pressing it opens the brief. */
+/** A pill above the composer. Pressing it opens the brief. */
 export function MarqueePill({ agentId, openPopover }: PluginComposerPillItemProps) {
-  const raw = useAgent(agentId, (agent) => agent.metadata[MARQUEE_KEY]);
-  const agentTitle = useAgent(agentId, (agent) => agent.title);
-  const marquee = useMemo(() => readMarquee(raw), [raw]);
   // ponytail: bind the agent here; popovers get agentId only in apps newer than 0.21.6.
   const Popover = useMemo(
     () =>
@@ -33,7 +30,7 @@ export function MarqueePill({ agentId, openPopover }: PluginComposerPillItemProp
   return (
     <ComposerPill
       icon="PanelTop"
-      label={(marquee && (marquee.title ?? agentTitle)) || "Marquee"}
+      label="Marquee"
       title="Show the marquee"
       onPress={() => openPopover(Popover)}
     />

@@ -13,7 +13,7 @@ After each finished turn, Marquee reads the recent conversation and asks a model
 
 The title changes rarely. Marquee writes it on the first update and reconsiders it every sixth turn. When you edit the title, or rename the tab in Paseo, Marquee keeps your title and shows a lock. Only the refresh button, or `/marquee retitle`, writes a new title and removes the lock.
 
-A pill above the message box shows the title and stays in view while you scroll. Paseo has no plugin slot at the top of a chat, so the pill is the closest place that never scrolls away. Paseo shortens pill labels to about 20 characters. Press the pill to open the full brief. On a phone, it opens as a bottom sheet. A session with no brief yet shows a "Marquee" pill with a Generate button.
+A "Marquee" pill above the message box stays in view while you scroll. Paseo has no plugin slot at the top of a chat, so the pill is the closest place that never scrolls away. Press the pill to open the full brief. On a phone, it opens as a bottom sheet. If a session has no brief yet, the popover has a Generate button.
 
 ## Commands
 
@@ -35,7 +35,7 @@ Type these in the composer of an agent tab. Marquee does not send them to the ag
 Open Settings, then Plugins, then Marquee.
 
 - **Model**: the model that writes the brief. The default is the model of each session.
-- **Update subagents after each turn**: off by default. When it is off, a subagent gets a brief only when you ask for one with `/marquee` or the Generate button in the pill.
+- **Update subagents after each turn**: off by default. When it is off, a subagent gets a brief only when you ask for one with `/marquee` or the Generate button in the pill's popover.
 
 ## Data, cost, and limits
 

@@ -6,14 +6,14 @@ A [Paseo](https://paseo.sh) plugin that puts a short brief on every agent tab: a
 
 ## What you get
 
-A pill above the message box shows the title and stays in view while you scroll. Press it to open the brief. On a phone, the brief opens as a bottom sheet.
+A "Marquee" pill above the message box stays in view while you scroll. Press it to open the brief. On a phone, the brief opens as a bottom sheet.
 
 - **Title**: a short, specific name. Marquee renames the tab to match. It writes the title on the first update and reconsiders it every sixth turn.
 - **Asked**: what the session was started to do.
 - **Happened**: what was done or discussed.
 - **Left off**: where the session stands: the current objective, status, or open question.
 
-Asked, Happened, and Left off are one or two sentences each. Marquee updates them after every finished turn. Paseo shortens pill labels to about 20 characters, so the pill shows the start of the title. A session with no brief yet shows a "Marquee" pill with a Generate button.
+Asked, Happened, and Left off are one or two sentences each. Marquee updates them after every finished turn. If a session has no brief yet, the popover has a Generate button.
 
 When you edit the title (pencil button, `/marquee title <text>`, or a rename of the tab in Paseo), Marquee keeps your title forever and shows a lock. The refresh button writes a new title and removes the lock.
 
