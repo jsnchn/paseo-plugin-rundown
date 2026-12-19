@@ -1,7 +1,7 @@
 {
   "name": "paseo-plugin-rundown",
   "private": true,
-  "version": "0.4.0",
+  "version": "0.4.1",
   "files": [
     "paseo-plugin.json",
     "OVERVIEW.md",
@@ -28,5 +28,6 @@
     "typescript": "^5.9.3",
     "zod": "^4.4.3"
   },
-  "description": "Paseo plugin: a brief on every agent tab with a title, what was asked, what happened, and where it was left off"
+  "description": "Paseo plugin: a brief on every agent tab with a title, what was asked, what happened, and where it was left off",
+  "license": "MIT"
 }
